@@ -1,0 +1,486 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solana Token Explainer — any token, in plain words</title>
+<style>
+:root{--cg:#8dc63f;--cg2:#5aa832;--sol-g:#14f195;--sol-p:#9945ff;--ink:#070d1f;
+--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--txt:#f4f8ff;--mut:#b9cbe8;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);min-height:100vh;
+background:
+ radial-gradient(900px 520px at 8% -5%,rgba(141,198,63,.28),transparent 60%),
+ radial-gradient(900px 560px at 95% 0%,rgba(153,69,255,.30),transparent 60%),
+ radial-gradient(800px 600px at 50% 115%,rgba(20,241,149,.16),transparent 60%),
+ linear-gradient(165deg,#070d1f,#0b1530 55%,#071a14)}
+.wrap{max-width:1140px;margin:auto;padding:28px 20px 64px}
+.topbar{position:sticky;top:14px;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+background:rgba(9,16,36,.78);backdrop-filter:blur(14px);border:1px solid var(--line);
+border-radius:20px;padding:12px 18px;margin-bottom:30px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.brand{font-weight:900;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:11px;letter-spacing:-.02em}
+.brand::before{content:"";width:30px;height:30px;border-radius:50%;flex:none;
+background:conic-gradient(from 210deg,var(--cg),var(--sol-g),var(--sol-p),var(--cg));
+box-shadow:0 0 0 3px rgba(141,198,63,.25),0 6px 18px rgba(141,198,63,.45)}
+.cgbadge{display:inline-flex;align-items:center;justify-content:center;gap:11px;text-decoration:none;
+background:linear-gradient(90deg,rgba(141,198,63,.16),rgba(20,241,149,.10));
+border:1.5px solid var(--cg);border-radius:999px;padding:9px 18px;
+box-shadow:0 6px 18px rgba(141,198,63,.28);vertical-align:middle}
+.cgbadge .cgby{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+color:#c9f29b;white-space:nowrap;line-height:1}
+.cgbadge img{height:25px;width:auto;flex:none;display:block}
+.cgbadge.big{padding:12px 22px;gap:13px}
+.cgbadge.big .cgby{font-size:12.5px}
+.cgbadge.big img{height:34px}
+.topbar label{font-weight:700;color:var(--mut)}
+#cur{padding:11px 40px 11px 14px;border-radius:13px;font-size:16px;font-weight:800;cursor:pointer;
+border:2px solid var(--cg);background:#0d1830;color:#fff;appearance:none;
+background-image:linear-gradient(45deg,transparent 50%,var(--cg) 50%),linear-gradient(135deg,var(--cg) 50%,transparent 50%);
+background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+#cur:focus{outline:3px solid rgba(141,198,63,.5);outline-offset:2px}
+.badge{display:inline-block;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+color:#0d2405;background:linear-gradient(90deg,var(--cg),var(--sol-g));border-radius:999px;padding:6px 16px;
+box-shadow:0 8px 22px rgba(141,198,63,.35)}
+h1{font-size:clamp(40px,7vw,72px);margin:16px 0 8px;line-height:1.02;letter-spacing:-.03em;font-weight:900;
+background:linear-gradient(92deg,#fff 20%,var(--cg) 55%,var(--sol-g) 75%,var(--sol-p));
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:20px;line-height:1.6;color:#dbe7fb;max-width:800px}
+.hint{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:22px 0 0;
+background:linear-gradient(90deg,rgba(141,198,63,.20),rgba(153,69,255,.16));
+border:1.5px solid var(--cg);border-radius:16px;padding:14px 18px;font-size:18px;font-weight:700}
+.hint b{color:#c9f29b}.hint .or{color:var(--mut);font-weight:600}
+.copybtn{padding:5px 13px;font-size:13px;border-radius:999px;margin-left:10px;vertical-align:middle;
+background:rgba(141,198,63,.18);color:#c9f29b;border:1.5px solid var(--cg);box-shadow:none}
+.copybtn:hover{background:rgba(141,198,63,.32)}
+.copybtn.done{background:var(--cg);color:#0d2405}
+.auth{display:inline-block;font-weight:900;font-size:13px;border-radius:999px;padding:5px 13px;margin:6px 0 2px}
+.auth.real{background:rgba(141,198,63,.28);color:#c9f29b;border:1.5px solid var(--cg)}
+.auth.clone{background:rgba(255,209,102,.22);color:var(--gold);border:1.5px solid var(--gold)}
+.authwhy{display:block;color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:30px 0 10px}
+@media(max-width:760px){.slots{grid-template-columns:1fr}}
+.slot{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 44px rgba(0,0,0,.38);
+transition:transform .25s,border-color .25s}
+.slot:hover{transform:translateY(-3px);border-color:rgba(141,198,63,.55)}
+.slot h3{margin:0 0 12px;font-size:19px}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:200px;padding:16px;border-radius:15px;border:2px solid #2c4a7c;background:rgba(7,13,31,.85);color:#fff;font-size:16px;transition:border-color .2s,box-shadow .2s}
+input:focus{outline:none;border-color:var(--cg);box-shadow:0 0 0 4px rgba(141,198,63,.28)}
+button{padding:15px 26px;border:0;border-radius:15px;font-weight:900;font-size:16px;cursor:pointer;color:#0d2405;
+background:linear-gradient(92deg,var(--cg),var(--sol-g));box-shadow:0 10px 26px rgba(141,198,63,.38);
+transition:transform .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(141,198,63,.5)}
+button:active{transform:translateY(0)}
+button.alt{background:linear-gradient(92deg,var(--sol-p),#c86bff);color:#fff;box-shadow:0 10px 26px rgba(153,69,255,.42)}
+.cand{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid #2c4a7c;
+border-radius:16px;padding:14px 16px;margin:10px 0;cursor:pointer;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+opacity:0;animation:rise .5s ease forwards;transition:border-color .25s,transform .25s,box-shadow .25s}
+.cand:hover{border-color:var(--cg);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.mono{font-family:ui-monospace,monospace;font-size:12.5px;color:#9fb6dd;word-break:break-all}
+.empty{border:2px dashed rgba(141,198,63,.5);border-radius:22px;padding:38px;text-align:center;color:#dbe7fb;margin:24px 0;font-size:18px;
+background:radial-gradient(500px 200px at 50% 0%,rgba(141,198,63,.12),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin:18px 0}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.col{min-width:0;border-radius:24px;padding:6px}
+.col:first-child{background:linear-gradient(170deg,rgba(141,198,63,.14),transparent 45%)}
+.col:last-child{background:linear-gradient(170deg,rgba(255,209,102,.13),transparent 45%)}
+.col .grid,.col .facts,.col .safety{grid-template-columns:1fr}
+.col .hero h2{font-size:27px}.col h2.sec{font-size:22px;margin-top:26px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:4px 0 8px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 17px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.fact .big{font-size:24px;font-weight:900;margin:6px 0}.fact p{color:var(--mut);line-height:1.45;margin:0;font-size:14.5px}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--line);
+border-radius:20px;padding:21px;box-shadow:0 18px 40px rgba(0,0,0,.34);transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);border-color:rgba(141,198,63,.5)}
+.card .big{font-size:33px;letter-spacing:-.5px;font-weight:900;margin:8px 0}.card p{color:var(--mut);line-height:1.55}
+.hero{border-radius:26px;padding:26px;margin-top:26px;position:relative;overflow:hidden;
+background:linear-gradient(150deg,rgba(141,198,63,.20),rgba(20,241,149,.08) 45%,rgba(153,69,255,.16));
+border:1px solid rgba(141,198,63,.55);box-shadow:0 26px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.hero h2{margin:0 0 4px;font-size:44px;letter-spacing:-.02em;font-weight:900}
+.sentence{background:linear-gradient(120deg,rgba(153,69,255,.22),rgba(141,198,63,.16));border:1px solid var(--sol-p);
+border-radius:18px;padding:19px;font-size:18px;line-height:1.55;box-shadow:0 16px 38px rgba(0,0,0,.32)}
+.check li{margin:12px 0;line-height:1.55;color:#e6efff}
+table{width:100%;border-collapse:collapse;margin:14px 0}td,th{padding:10px;border-bottom:1px solid #2c4a7c;text-align:left}
+.pos{color:var(--sol-g)}.neg{color:#ff7a90}
+.meter{height:13px;background:#1b2f52;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;
+background:linear-gradient(90deg,var(--cg),var(--sol-g),var(--sol-p));transition:width 1s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.anim{opacity:0;animation:rise .65s cubic-bezier(.22,.8,.32,1) forwards}
+@keyframes flash{0%{background:rgba(141,198,63,.4)}100%{background:transparent}}
+.flash{animation:flash 1.1s ease;border-radius:8px;padding:0 4px}
+small,.foot{color:#9fb6dd;line-height:1.65}.err{color:#ffb3c0;font-weight:700}
+h2.sec{margin-top:44px;font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.2;padding-left:16px;position:relative}
+h2.sec::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:7px;border-radius:99px;
+background:linear-gradient(180deg,var(--cg),var(--sol-g),var(--sol-p))}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px;align-items:center}
+.actions button{padding:12px 18px;font-size:15px}
+button.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:2px solid #2c4a7c;box-shadow:none}
+button.ghost[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.55;cursor:default}
+#history{margin:18px 0 0;display:none}
+#history .hrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
+.chip{background:rgba(13,24,48,.8);border:1px solid #2c4a7c;border-radius:15px;padding:10px 14px;cursor:pointer;
+color:var(--txt);text-align:left;font-size:15px;max-width:100%;box-shadow:none;transition:border-color .25s,transform .25s}
+.chip:hover{border-color:var(--gold);transform:translateY(-2px)}
+.chip .star{color:var(--gold)}
+.alertbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;
+background:rgba(7,13,31,.55);border:1.5px solid var(--gold);border-radius:16px;padding:13px 16px}
+.alertbar b{color:var(--gold)} .alertbar select{padding:10px 12px;border-radius:11px;font-size:15px;
+font-weight:800;border:2px solid var(--gold);background:#0d1830;color:#fff;cursor:pointer}
+.alertbar button{padding:11px 18px;font-size:15px}
+.alertstat{font-weight:800}.alertstat.hit{color:var(--gold)}.chip .mono{display:block;margin-top:3px}
+#clearHist{padding:10px 14px;font-size:14px;align-self:center}
+.safety{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:20px 0}
+.scard{border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 18px 40px rgba(0,0,0,.34);
+transition:transform .3s,border-color .3s}
+.scard:hover{transform:translateY(-3px)}
+.scard.ok{background:linear-gradient(165deg,rgba(141,198,63,.17),rgba(13,24,48,.75));border-top:7px solid var(--cg)}
+.scard.warn{background:linear-gradient(165deg,rgba(255,209,102,.19),rgba(13,24,48,.75));border-top:7px solid var(--gold)}
+.scard.unknown{background:linear-gradient(165deg,rgba(143,168,204,.16),rgba(13,24,48,.75));border-top:7px solid #8fa8cc}
+.scard h3{margin:0 0 8px;font-size:19px;line-height:1.35}
+.scard p{color:var(--mut);line-height:1.55;margin:8px 0}
+.chip2{display:inline-block;font-weight:900;font-size:13px;border-radius:999px;padding:5px 13px;margin-bottom:7px}
+.chip2.ok{background:rgba(141,198,63,.25);color:#c9f29b}
+.chip2.warn{background:rgba(255,209,102,.25);color:var(--gold)}
+.chip2.unknown{background:rgba(143,168,204,.25);color:#c7d7f2}
+.statstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 4px}
+.stat{background:rgba(7,13,31,.62);border:1px solid rgba(141,198,63,.35);border-radius:14px;padding:11px 14px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.stat small{display:block;text-transform:uppercase;letter-spacing:.07em;font-size:11.5px;color:#9fb6dd}
+.stat b{font-size:20px;font-weight:900}
+.hbar{display:grid;grid-template-columns:150px 1fr 74px;gap:12px;align-items:center;margin:9px 0;font-size:15px}
+.hbar .track{height:16px;background:#1b2f52;border-radius:99px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cg),var(--sol-g),var(--sol-p));
+transition:width 1s cubic-bezier(.22,.8,.32,1)}
+.hbar .pct{text-align:right;font-weight:900}
+.col .hbar{grid-template-columns:118px 1fr 64px;font-size:13.5px}
+.verdict{margin:16px 0 4px;background:linear-gradient(115deg,rgba(255,209,102,.20),rgba(141,198,63,.14));
+border:2px solid var(--gold);border-radius:18px;padding:17px 19px;font-size:18.5px;line-height:1.55;
+box-shadow:0 16px 38px rgba(0,0,0,.32)}
+.verdict b{color:var(--gold)}
+.chartbox{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(13,24,48,.65));border:1px solid var(--line);
+border-radius:20px;padding:19px 21px;margin:16px 0;box-shadow:0 18px 42px rgba(0,0,0,.36)}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox .readout{min-height:26px;font-weight:800;color:var(--gold)}
+.chg{display:inline-block;font-weight:900;border-radius:999px;padding:4px 14px;font-size:17px}
+.chg.pos{background:rgba(141,198,63,.28);color:#c9f29b}.chg.neg{background:rgba(255,122,144,.2)}
+.poolrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;align-items:center;
+background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(13,24,48,.6));border:1px solid var(--line);
+border-radius:16px;padding:15px 17px;margin:10px 0;box-shadow:0 14px 32px rgba(0,0,0,.3);
+transition:transform .25s,border-color .25s}
+.poolrow:hover{transform:translateY(-2px);border-color:rgba(141,198,63,.55)}
+@media(max-width:700px){.poolrow{grid-template-columns:1fr}}
+.poolrow .dex{font-size:21px;font-weight:900;color:#c9f29b}.poolrow small{display:block;margin-top:3px}
+.sharebar{height:10px;background:#1b2f52;border-radius:99px;overflow:hidden;margin-top:8px}
+.sharebar i{display:block;height:100%;background:linear-gradient(90deg,var(--cg),var(--sol-g),var(--sol-p))}
+@media(prefers-reduced-motion:reduce){.anim,.cand{animation:none;opacity:1}
+ .slot:hover,.card:hover,.scard:hover,.poolrow:hover,.chip:hover,button:hover{transform:none}}
+</style></head><body><div class="wrap">
+<div class="topbar"><span class="brand">🪙 Solana Token Explainer</span>
+<label for="cur">Currency</label>
+<select id="cur" aria-label="Choose currency">
+<option value="USD" selected>USD — US dollar</option><option value="IDR">IDR — Indonesian rupiah</option>
+<option value="EUR">EUR — Euro</option><option value="GBP">GBP — British pound</option>
+<option value="JPY">JPY — Japanese yen</option><option value="SGD">SGD — Singapore dollar</option>
+<option value="MYR">MYR — Malaysian ringgit</option><option value="PHP">PHP — Philippine peso</option>
+<option value="THB">THB — Thai baht</option><option value="VND">VND — Vietnamese dong</option>
+<option value="INR">INR — Indian rupee</option><option value="BRL">BRL — Brazilian real</option></select>
+<a class="cgbadge" href="https://www.coingecko.com" aria-label="Data powered by CoinGecko"><span class="cgby">Data powered by</span><img src="coingecko-logo-white.svg" alt="CoinGecko"></a><small>Live rate · default USD</small></div>
+<span class="badge">For humans, not traders</span>
+<h1>Solana Token Explainer</h1>
+<p class="lede">Search any Solana token. We translate its numbers into plain words — price in US dollars by default — or your own currency, how big it really is, and what to understand before you ever buy. Add a second token to compare them side by side, each column complete. A "Safety, in plain words" panel explains the
+traps — honeypots, clone tokens, rugpulls, print and freeze powers, big holders — and what the data
+says about this token. A one-line summary sits at the top, a 24-hour price chart you can hover, and a “Where does it trade?” panel lists the DEX pools — CoinGecko only reports data, trading itself happens in those pools, never here. Keep tokens on a watchlist and set a local price alert — it tells you here when the price has moved. No jargon, no advice, no wallet.</p>
+
+<div class="hint"><span>👉 <b>Just search a token name</b></span><span class="or">— or —</span>
+<span><b>paste its contract address</b></span><span class="or">That's it. Every address you find can be copied with one tap.</span></div>
+<div class="slots">
+ <div class="slot"><h3>🔎 Token 1</h3><div class="search">
+  <input id="q0" placeholder="Type token name or contract address…" aria-label="Search first token">
+  <button id="go0">Search</button></div><p id="msg0"></p><div id="cands0"></div></div>
+ <div class="slot"><h3>⚖️ Compare with (optional)</h3><div class="search">
+  <input id="q1" placeholder="Type token name or contract address…" aria-label="Search compare token">
+  <button id="go1" class="alt">Search</button></div><p id="msg1"></p><div id="cands1"></div></div>
+</div>
+<div id="history" aria-label="Your watchlist and recent tokens">
+ <b>⭐ Watchlist</b> <small>— only tokens you picked yourself, saved in this browser. 🔔 means a price alert is set; it is checked when this page opens or refreshes (no backend, no email).
+ The full address stays on every chip, so clones cannot sneak in.</small>
+ <div class="hrow" id="chips"></div>
+</div>
+<div id="empty" class="empty">No token picked yet.<br>Type a name above — results show the full address,
+so you can spot same-name clones before you choose.</div>
+<div id="out"></div><div id="cmp"></div>
+
+<h2 class="sec">How this works</h2>
+<p class="foot">Live data comes from the CoinGecko Onchain API (Solana network): token price, market cap,
+pool reserve and 24-hour volume, hourly pool prices for the 24-hour sparkline, plus live currency rates (USD, IDR, EUR, GBP, JPY, SGD, MYR, PHP, THB, VND, INR, BRL) from
+CoinGecko simple price. Search results are grouped by token and ranked by total pool money, so same-name
+clones with empty pools sink to the bottom — but always compare the full contract address with the official source.</p>
+<p class="foot"><b>Watchlist + price alerts:</b> recent tokens, watchlist stars and alerts live only in this
+browser's local storage, with the full contract address kept on every chip; clear them any time.
+An alert remembers the USD price when you set it and compares it whenever this page loads or the
+token data refreshes — there is no server watching prices for you, so it cannot email or push you.</p>
+<p class="foot"><b>Safety, in plain words:</b> the safety panel reads CoinGecko's token
+info — honeypot flag, mint authority, freeze authority, holder spread — plus pool
+money, and explains each trap in one sentence. Three answers only: looks okay,
+be careful, or not reported by the data source. It is an explanation, not a
+safety score and not a verdict: a honeypot in particular cannot be proven or
+ruled out from this data alone, because this page never runs a live sell test.
+When the source says "unknown", the panel says so and shows the warning signs
+to check yourself.</p>
+<p class="foot"><b>Limitations:</b> pool reserve is a snapshot, not a promise you can sell at that price.
+Market cap can be missing for brand-new tokens; missing values are shown as “not reported”, never as zero.
+Comparison bars use a log scale so a giant and a tiny token can share one chart. This page explains
+numbers; it never recommends buying or selling, and it cannot connect a wallet or trade.</p>
+<p class="foot"><a class="cgbadge big" href="https://www.coingecko.com" aria-label="Data powered by CoinGecko"><span class="cgby">Data powered by</span><img src="coingecko-logo-white.svg" alt="CoinGecko"></a> <span style="margin-left:10px">Built for the
+Superteam Long Tail hackathon, Consumer Apps track.</span></p>
+</div><script src="features.js"></script><script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=[null,null],F=window.SPTFeatures;
+// --- recent + favorites (localStorage, fail-safe, user-picked only) ---
+const HKEY='spt_history_v1';
+let HIST=[];
+try{HIST=F.sanitizeList(JSON.parse(localStorage.getItem(HKEY)||'[]'))}catch(e){HIST=[]}
+function saveHist(){try{localStorage.setItem(HKEY,JSON.stringify(HIST))}catch(e){/* private mode: keep in memory */}}
+function renderHistory(){
+ const box=$('history');
+ if(!HIST.length){box.style.display='none';return}
+ box.style.display='block';
+ $('chips').innerHTML=HIST.map(e=>{const st=F.alertStatus(e,e.lastPrice);
+   const bell=e.alert?` <span class="alertstat${st&&st.triggered?' hit':''}">🔔 ±${e.alert.pct}%${
+     st?' · '+(st.change>=0?'+':'')+st.change.toFixed(1)+'%'+(st.triggered?' — alert hit!':''):' · watching'}</span>`:'';
+   return `<button class="chip" data-a="${esc(e.address)}"
+   title="Open ${esc(e.name)} — ${esc(e.address)}"><span class="star">${e.fav?'★':'☆'}</span>
+   <b>${esc(e.name)}</b>${e.symbol?' <small>('+esc(e.symbol)+')</small>':''}${bell}
+   <span class="mono">${esc(e.address)}</span></button>`}).join('')
+  +'<button id="clearHist" class="ghost">Clear history (watchlist stays)</button>';
+ document.querySelectorAll('#chips .chip').forEach(el=>el.onclick=()=>{
+   $('q0').value=el.dataset.a;load(0,el.dataset.a)});
+ $('clearHist').onclick=()=>{HIST=F.clearHistory(HIST);saveHist();renderHistory()}}
+function remember(d){
+ if(!d||!d.token)return;
+ HIST=F.addHistory(HIST,{address:d.token.address||d.address,name:d.token.name,symbol:d.token.symbol});
+ HIST=F.notePrice(HIST,d.token.address||d.address,Number(d.token.price_usd));
+ saveHist();renderHistory()}
+async function j(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d}
+const money=(v,d)=>{if(v==null)return 'not reported';const cur=(d&&d.currency)||'USD',r=(d&&d.rate)||1,x=v*r;
+ try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:x>=100?0:2}).format(x)}
+ catch{return cur+' '+Math.round(x).toLocaleString()}};
+const logpct=(v,max)=>v==null||max==null||max<=0?0:Math.max(2,Math.log10(v+1)/Math.log10(max+1)*100);
+function spark(closes,color){
+ const v=(closes||[]).filter(x=>x>0);if(v.length<2)return '<p><small>24h price line not reported.</small></p>';
+ const lo=Math.min(...v),hi=Math.max(...v),rg=hi-lo||hi*.01||1;
+ const pts=v.map((x,i)=>(i/(v.length-1)*260).toFixed(1)+','+(60-(x-lo)/rg*52).toFixed(1)).join(' ');
+ const chg=(v[v.length-1]/v[0]-1)*100;
+ return `<svg viewBox="0 0 260 64" width="100%" height="64"><polyline fill="none" stroke="${color}" stroke-width="3" points="${pts}"/></svg>
+ <small>Price line, last 24 hours (deepest pool): <b class="${chg>=0?'pos':'neg'}">${chg>=0?'+':''}${chg.toFixed(2)}%</b></small>`}
+const SEQ=[0,0];
+async function search(slot){
+ const seq=++SEQ[slot];
+ $('msg'+slot).textContent='Searching CoinGecko…';$('cands'+slot).innerHTML='';
+ try{const d=await j('/api/search?q='+encodeURIComponent($('q'+slot).value));
+  if(seq!==SEQ[slot])return; // a newer search superseded this one
+  if(!d.candidates.length){$('msg'+slot).innerHTML='<span class="err">No Solana token found. Check the spelling or paste the address.</span>';return}
+  $('msg'+slot).textContent=d.candidates.length>1?'Several tokens share this name. Strongest evidence first — likely-real and clone-risk badges explain why:':'Found it:';
+  $('cands'+slot).innerHTML=d.candidates.map((c,i)=>`<div class="cand" role="button" tabindex="0"
+   aria-label="Open ${esc(c.name)}, address ${esc(c.address)}"
+   style="animation-delay:${i*0.12}s" data-a="${esc(c.address)}">
+   <div><b>${esc(c.name)}</b>${c.badge?`<span class="auth ${c.badge.kind}">${c.badge.kind==='real'?'✓':'⚠️'} ${esc(c.badge.label)}</span>
+   <span class="authwhy">${esc(c.badge.reason)}</span>`:''}
+   <div class="mono">${esc(c.address)}${copyBtn(c.address)}</div></div>
+   <div>${c.holders!=null?Number(c.holders).toLocaleString()+' holders<br>':''}${c.reserve==null?'':'Pool money $'+Math.round(c.reserve).toLocaleString()}</div></div>`).join('');
+  document.querySelectorAll('#cands'+slot+' .cand').forEach(el=>{
+   el.onclick=e=>{if(e.target.closest('[data-copy]'))return;load(slot,el.dataset.a)};
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load(slot,el.dataset.a)}}});
+  if(d.candidates.length===1)load(slot,d.candidates[0].address);
+ }catch(e){if(seq===SEQ[slot])$('msg'+slot).innerHTML='<span class="err">'+esc(e.message)+'</span>'}}
+async function load(slot,a,opts={}){
+ const seq=++SEQ[slot];
+ $('msg'+slot).textContent='Searching…';
+ try{const d=await j('/api/token?address='+encodeURIComponent(a)+'&currency='+$('cur').value);
+  if(seq!==SEQ[slot])return;
+  S[slot]=d;S[slot].address=a;$('msg'+slot).textContent='';
+  $('empty').style.display='none';remember(d);render(opts);
+ }catch(e){if(seq===SEQ[slot])$('msg'+slot).innerHTML='<span class="err">'+esc(e.message)+'</span>'}}
+const copyBtn=a=>a?`<button class="copybtn" data-copy="${esc(a)}" aria-label="Copy address ${esc(a)}">⧉ Copy</button>`:'';
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-copy]');if(!b)return;
+ let ok=await F.copyAddress(b.dataset.copy);
+ if(!ok){try{const ta=document.createElement('textarea');ta.value=b.dataset.copy;
+  document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(err){}}
+ b.textContent=ok?'✓ Copied':'Copy failed';b.classList.toggle('done',ok);
+ setTimeout(()=>{b.textContent='⧉ Copy';b.classList.remove('done')},1800)});
+const LV={ok:['✅','Looks okay'],warn:['⚠️','Be careful'],unknown:['❔','Not reported']};
+function safetyPanel(d){
+ const s=d.safety;if(!s||!s.items)return '';
+ return `<h2 class="sec anim" style="animation-delay:.85s">🛡️ Safety, in plain words</h2>
+ <p class="foot anim" style="animation-delay:.9s">What each trap means, and what CoinGecko's data
+ says about this token: ${esc(s.summary)} “Not reported” means the data source
+ does not say — the data source has not checked it; unknown does not mean scam.</p>
+ <div class="safety">${s.items.map((x,i)=>`<div class="scard anim ${x.level}" style="animation-delay:${0.95+i*0.13}s">
+  <span class="chip2 ${x.level}">${LV[x.level][0]} ${LV[x.level][1]}</span>
+  <h3>${x.icon} ${esc(x.label)}</h3><p>${esc(x.plain)}</p><p><b>This token:</b> ${esc(x.status)}</p></div>`).join('')}</div>`}
+function holderSection(d){
+ const h=d.holders;if(!h)return '';
+ return `<h2 class="sec anim">👥 Who holds it — holder detail</h2>
+ <div class="card anim"><div class="big">${esc(h.countText)}</div>
+ <p>${esc(h.verdict)}${h.dev!=null&&h.dev>0?' The developer wallet still holds '+h.dev.toFixed(1)+'%.':''}</p>
+ ${h.buckets.map(b=>`<div class="hbar"><span>${esc(b.label)}</span>
+  <span class="track"><span class="fill" style="display:block;width:${b.pct==null?0:Math.min(100,b.pct)}%"></span></span>
+  <span class="pct">${b.pct==null?'not reported':b.pct.toFixed(1)+'%'}</span></div>`).join('')}
+ <small>Distribution buckets exactly as CoinGecko reports them for Solana (top 10 / 11–20 / 21–40 / rest),
+ including exchange and treasury wallets.</small>
+ ${d.topHolders?`<h3 style="margin:20px 0 6px">Biggest holders, one by one</h3>
+ <p style="color:var(--mut);line-height:1.55">Who actually holds the most. A label naming an
+ exchange means many people's tokens are stored there together — normal for a big token,
+ not one person owning it all. No label means CoinGecko does not name that wallet;
+ we show the address instead of guessing.</p>
+ ${d.topHolders.map(h=>`<div class="hbar"><span>#${h.rank??'—'} ${h.label?'<b>'+esc(h.label)+'</b>':'<span style="color:var(--mut)">label not reported</span>'}</span>
+  <span class="mono">${esc(h.address)}${copyBtn(h.address)}</span>
+  <span class="pct">${h.pct==null?'not reported':h.pct.toFixed(2)+'%'}</span></div>`).join('')}`
+ :'<p><small>Top holder list not reported by the data source.</small></p>'}
+ </div>`}
+function chartPanel(d){
+ const v=(d.spark||[]).filter(x=>x>0);
+ if(v.length<2)return `<div class="chartbox anim"><b>📈 Price, last 24 hours</b>
+  <p><small>Hourly prices not reported for this token's deepest pool.</small></p></div>`;
+ const lo=Math.min(...v),hi=Math.max(...v),rg=hi-lo||hi*.01||1,W=720,H=220;
+ const pts=v.map((x,i)=>[+(i/(v.length-1)*W).toFixed(1),+(H-14-(x-lo)/rg*(H-28)).toFixed(1),x]);
+ const chg=d.change24;
+ return `<div class="chartbox anim"><b>📈 Price, last 24 hours</b>
+  ${chg==null?'':` <span class="chg ${chg>=0?'pos':'neg'}">${chg>=0?'+':''}${chg.toFixed(2)}% in 24h</span>`}
+  <small> — hourly closes of the deepest pool. Move your finger or mouse over the line to read each hour.
+  A rising line is not a promise; it only says what already happened.</small>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="24 hour price chart">
+  <polyline fill="none" stroke="#8dc63f" stroke-width="4" stroke-linejoin="round"
+   points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>
+  ${pts.map((p,i)=>`<circle class="cpt" cx="${p[0]}" cy="${p[1]}" r="9" fill="transparent"
+   data-v="${p[2]}" data-h="${v.length-1-i}"><title>${v.length-1-i}h ago</title></circle>`).join('')}
+  <circle class="cdot" r="8" fill="#ffd166" stroke="#0b1026" stroke-width="3" style="display:none"/></svg>
+  <div class="readout">Latest hour shown at the right end of the line.</div></div>`}
+function wherePanel(d){
+ const w=d.where;if(!w||!w.rows||!w.rows.length)return '';
+ const max=Math.max(...w.rows.map(r=>r.reserve||0),1);
+ return `<h2 class="sec anim">🏪 Where does it trade?</h2>
+ <p class="foot anim">${esc(w.note)}</p>
+ ${w.rows.map(r=>`<div class="poolrow anim"><div><span class="dex">${esc(r.dex)}</span>
+   <small>${esc(r.pair)} pool</small><small class="mono">${esc(r.address||'pool address not reported')}${copyBtn(r.address)}</small></div>
+  <div><b>${esc(r.reserveText)}</b><small>pool money · ${esc(r.shareText)}</small>
+   <div class="sharebar"><i style="width:${r.reserve==null?0:Math.max(2,r.reserve/max*100)}%"></i></div></div>
+  <div><b>${esc(r.volumeText)}</b><small>traded in this pool${r.change24==null?'':' · price '+(r.change24>=0?'+':'')+r.change24.toFixed(2)+'% in 24h'}</small></div></div>`).join('')}`}
+function alertBar(d){
+ const t=d.token,addr=t.address||d.address,price=Number(t.price_usd);
+ const e=HIST.find(x=>x.address===addr),st=e?F.alertStatus(e,price):null;
+ if(e&&e.alert)return `<div class="alertbar"><span>🔔 <b>Price alert set:</b> tell me here if
+  ${esc(t.symbol||t.name)} moves ±${e.alert.pct}% from $${e.alert.base.toPrecision(3)}.</span>
+  <span class="alertstat${st&&st.triggered?' hit':''}">${st?'Now '+(st.change>=0?'+':'')+st.change.toFixed(1)+'%'+
+   (st.triggered?' — alert hit!':' — still watching'):'Price not reported right now'}</span>
+  <button id="alertOff" class="ghost">Remove alert</button>
+  <small>Checked when this page opens or refreshes — no backend, no email.</small></div>`;
+ return `<div class="alertbar"><span>🔔 <b>Price alert:</b> tell me here if
+  ${esc(t.symbol||t.name)} moves</span>
+  <select id="alertPct" aria-label="Alert percentage">
+  <option value="5">±5%</option><option value="10" selected>±10%</option>
+  <option value="25">±25%</option><option value="50">±50%</option></select>
+  <span>from today's price.</span>
+  <button id="alertOn" ${price>0?'':'disabled'}>Set alert</button>
+  <small>Saved in this browser, checked when the page opens or refreshes.</small></div>`}
+let CMP_AUTH={};
+function tokenSection(d,label,withActions){
+ const t=d.token,res=Number(t.total_reserve_in_usd)||0,pct=Math.min(100,Math.log10(res+1)/6*100);
+ const fav=F.isFavorite(HIST,t.address||d.address);
+ const auth=CMP_AUTH[d.token.address||d.address];
+ return `${label?`<h2 class="sec anim">${esc(label)}</h2>`:''}
+ ${auth?`<div><span class="auth ${auth.kind}">${auth.kind==='real'?'✓':'⚠️'} ${esc(auth.label)}</span>
+ <span class="authwhy">${esc(auth.reason)}</span></div>`:''}
+ <div class="hero anim"><h2>${esc(t.name)} <small>(${esc(t.symbol)})</small></h2>
+  <div class="mono">${esc(t.address)}${copyBtn(t.address)}</div>
+  ${d.verdict?`<div class="verdict">📌 <b>The short version.</b> ${esc(d.verdict.replace(/^In one line: /,''))}</div>`:''}
+  <div class="statstrip">
+   <div class="stat"><small>Price</small><b>${esc(d.cards[0].big.split('  ·  ')[0])}</b></div>
+   <div class="stat"><small>Market cap</small><b>${esc(d.cards[1].big.replace(' market cap',''))}</b></div>
+   <div class="stat"><small>Pool money</small><b>${esc(d.cards[2].big.replace(' in pools',''))}</b></div>
+   <div class="stat"><small>Traded 24h</small><b>${esc(d.cards[3].big.replace(' traded',''))}</b></div>
+   <div class="stat"><small>Holders</small><b>${esc(d.holders?d.holders.countText:'not reported')}</b></div>
+   <div class="stat"><small>Top 10 hold</small><b>${esc(d.holders?d.holders.top10Text.replace(' in top 10',''):'not reported')}</b></div>
+  </div>
+  ${withActions?`<div class="actions">
+   <button id="favBtn" class="ghost" aria-pressed="${fav}">${fav?'★ On your watchlist':'☆ Add to watchlist'}</button>
+  </div>${alertBar(d)}`:''}
+  <p>Pool money meter — fuller means ordinary trades move the price less:</p>
+  <div class="meter"><i style="width:${pct}%"></i></div></div>
+ ${chartPanel(d)}
+ <div class="grid">${d.cards.map((c,i)=>`<div class="card anim" style="animation-delay:${0.15+i*0.13}s"><div>${c.icon} <b>${esc(c.title)}</b></div>
+  <div class="big">${esc(c.big)}</div><p>${esc(c.text)}</p></div>`).join('')}</div>
+ <h2 class="sec anim" style="animation-delay:.65s">At a glance</h2>
+ <div class="facts">${(d.facts||[]).map((c,i)=>`<div class="fact anim" style="animation-delay:${0.7+i*0.1}s"><div>${c.icon} <b>${esc(c.title)}</b></div>
+  <div class="big">${esc(c.big)}</div><p>${esc(c.text)}</p></div>`).join('')}</div>
+ ${holderSection(d)}
+ <h2 class="sec anim" style="animation-delay:.7s">Before you buy, understand this</h2>
+ <ul class="check anim" style="animation-delay:.8s">${d.checklist.map(c=>`<li>${c.ok?'✅':'⚠️'} <b>${esc(c.label)}.</b> ${esc(c.text)}</li>`).join('')}</ul>
+ ${safetyPanel(d)}
+ ${wherePanel(d)}
+ <small>Live from CoinGecko at ${esc(d.fetchedAt)}${d.rate?' · $1 ≈ '+money(1,d)+' '+d.currency:''}.
+ Explanation labels are ours, not CoinGecko fields. Not financial advice.</small>`}
+function render(opts={}){
+ const d=S[0]||S[1];if(!d)return;const t=d.token;
+ // One page: single token full width; compare = A and B side by side,
+ // each column complete with the same structure, scroll for the rest.
+ $('out').innerHTML=(S[0]&&S[1])?'':tokenSection(d,'',true);
+ if(S[0]&&S[1]){
+  const ev=d=>({address:d.token.address||d.address,name:d.token.name,
+   reserve:Number(d.token.total_reserve_in_usd),pools:(d.pools||[]).length,
+   holders:d.holders?d.holders.count:null,
+   mintOff:d.safety.items.some(i=>i.key==='mint'&&i.level==='ok'),
+   freezeOff:d.safety.items.some(i=>i.key==='freeze'&&i.level==='ok')});
+  // mirror of server authenticity scoring for the two compared tokens
+  const sc=c=>Math.log10((c.holders||0)+1)*3+Math.min(c.pools,12)*.35+
+   (c.mintOff?1.5:0)+(c.freezeOff?1.5:0)+Math.min(Math.log10((c.reserve||0)+1),6)*.5;
+  const ea=ev(S[0]),eb=ev(S[1]),strong=sc(ea)>=sc(eb)?ea:eb,weak=strong===ea?eb:ea;
+  CMP_AUTH={};
+  if(Math.abs(sc(ea)-sc(eb))>=2){
+   CMP_AUTH[strong.address]={kind:'real',label:'Likely the real one',
+    reason:'Evidence: '+(strong.holders||0).toLocaleString()+' holders, '+strong.pools+
+     ' pools. Not official verification — still check the address.'};
+   if(weak.holders!=null&&weak.holders<Math.max(1000,(strong.holders||0)*.01))
+    CMP_AUTH[weak.address]={kind:'clone',label:'Clone risk — same name, tiny following',
+     reason:'Only '+weak.holders.toLocaleString()+' holders vs '+
+      (strong.holders||0).toLocaleString()+'. Same name proves nothing.'}}
+  $('cmp').innerHTML=`<h2 class="sec">⚖️ Compare, side by side — each column complete</h2>
+  <div class="cols"><div class="col">${tokenSection(S[0],'Token A',true)}</div>
+  <div class="col">${tokenSection(S[1],'Token B',false)}</div></div>
+  <h2 class="sec">The comparison, in plain words</h2>
+  <div class="sentence anim" style="animation-delay:.55s" id="sentence">Comparing…</div>
+  <p><small>Data powered by CoinGecko, fetched ${esc(S[1].fetchedAt)}.</small></p>`;
+  // sentence computed server-side logic mirrored via cards is avoided; fetch-free plain text:
+  const a=S[0].token,b=S[1].token,ra=Number(a.total_reserve_in_usd),rb=Number(b.total_reserve_in_usd);
+  const big=ra>=rb?a:b,small=ra>=rb?b:a,ratio=Math.max(ra,rb)/Math.max(1,Math.min(ra,rb));
+  $('sentence').textContent=big.name+' has about '+(ratio>=10?Math.round(ratio):ratio.toFixed(1))+
+   'x more money in its pools than '+small.name+' ('+money(Math.max(ra,rb),S[0])+' vs '+money(Math.min(ra,rb),S[0])+
+   '), so ordinary trades usually move its price less. Bigger and deeper does not mean it will go up — it only means the numbers are sturdier.';
+ }else{$('cmp').innerHTML='';CMP_AUTH={}}
+ const on=$('alertOn'),off=$('alertOff');
+ if(on)on.onclick=()=>{const pct=Number($('alertPct').value);
+  HIST=F.setAlert(HIST,t.address||d.address,pct,Number(t.price_usd));
+  saveHist();renderHistory();render({stay:true})};
+ if(off)off.onclick=()=>{HIST=F.clearAlert(HIST,t.address||d.address);
+  saveHist();renderHistory();render({stay:true})};
+ $('favBtn').onclick=()=>{
+  HIST=F.toggleFavorite(HIST,{address:t.address||d.address,name:t.name,symbol:t.symbol});
+  saveHist();renderHistory();render({stay:true});
+  const hb=$('history');if(hb&&hb.style.display!=='none')hb.scrollIntoView({behavior:'smooth',block:'nearest'})};
+ document.querySelectorAll('.chartbox').forEach(box=>{
+  const dot=box.querySelector('.cdot'),out=box.querySelector('.readout');
+  box.querySelectorAll('.cpt').forEach(c=>{
+   const show=()=>{dot.style.display='';dot.setAttribute('cx',c.getAttribute('cx'));
+    dot.setAttribute('cy',c.getAttribute('cy'));
+    const v=Number(c.dataset.v),h=c.dataset.h;
+    out.textContent=(h==='0'?'Latest hour':h+' hours ago')+': $'+(v>=0.01?v.toFixed(4):v.toPrecision(3))+' per token'};
+   c.addEventListener('mouseenter',show);c.addEventListener('click',show)})});
+ if(opts.flash)document.querySelectorAll('.card .big,.fact .big').forEach(el=>el.classList.add('flash'));
+ if(!opts.stay)$('out').scrollIntoView({behavior:'smooth'})}
+$('cur').onchange=async()=>{for(const s of [0,1])if(S[s]&&S[s].address)await load(s,S[s].address,{stay:true,flash:true})};
+[0,1].forEach(s=>{$('go'+s).onclick=()=>search(s);
+ $('msg'+s).setAttribute('aria-live','polite');
+ $('q'+s).addEventListener('keydown',e=>{if(e.key==='Enter')search(s)})});
+renderHistory(); // empty for first-time visitors: search-first stays clean
+</script></body></html>
